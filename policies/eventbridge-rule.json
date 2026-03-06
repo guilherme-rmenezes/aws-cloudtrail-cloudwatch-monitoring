@@ -1,0 +1,37 @@
+{
+  "Nome": "MonitorSecurityGroups",
+  "Descricao": "Detecta modificações em regras de entrada de grupos de segurança do EC2 via CloudTrail e publica notificação no tópico SNS.",
+  "EventBusName": "default",
+  "TipoDeRegra": "EVENT_PATTERN",
+
+  "EventPattern": {
+    "source": ["aws.ec2"],
+    "detail-type": ["AWS API Call via CloudTrail"],
+    "detail": {
+      "eventSource": ["ec2.amazonaws.com"],
+      "eventName": [
+        "AuthorizeSecurityGroupIngress",
+        "ModifyNetworkInterfaceAttribute"
+      ]
+    }
+  },
+
+  "Target": {
+    "Arn": "arn:aws:sns:<region>:<account-id>:MySNSTopic",
+    "InputTransformer": {
+      "InputPathsMap": {
+        "name": "$.detail.requestParameters.groupId",
+        "source": "$.detail.eventName",
+        "time": "$.time",
+        "value": "$.detail"
+      },
+      "InputTemplate": "\"The <source> API call was made against the <name> security group on <time> with the following details:\" \" <value> \""
+    }
+  },
+
+  "Notas": [
+    "Requer uma trilha do CloudTrail ativa com CloudWatch Logs habilitado para capturar eventos com detail-type 'AWS API Call via CloudTrail'.",
+    "O InputTransformer extrai variáveis do payload JSON do CloudTrail e monta uma mensagem legível para o e-mail do SNS.",
+    "Substitua <region> e <account-id> pelos valores reais da sua conta AWS."
+  ]
+}

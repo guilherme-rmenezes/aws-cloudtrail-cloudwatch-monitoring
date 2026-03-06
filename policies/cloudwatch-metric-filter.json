@@ -1,0 +1,36 @@
+{
+  "Nome": "ConsoleLoginErrors",
+  "Descricao": "Filtro de métrica do CloudWatch que conta tentativas falhas de login no Console de Gerenciamento da AWS a partir dos logs do CloudTrail.",
+
+  "LogGroupName": "CloudTrailLogGroup",
+
+  "FilterPattern": "{ ($.eventName = ConsoleLogin) && ($.errorMessage = \"Failed authentication\") }",
+
+  "MetricTransformation": {
+    "MetricName": "ConsoleLoginFailureCount",
+    "MetricNamespace": "CloudTrailMetrics",
+    "MetricValue": "1",
+    "DefaultValue": 0,
+    "Unit": "Count"
+  },
+
+  "AlarmAssociado": {
+    "Nome": "FailedLogins",
+    "Descricao": "Alarme disparado quando 3 ou mais tentativas falhas de login são detectadas em um período de 5 minutos.",
+    "Threshold": 3,
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "EvaluationPeriods": 1,
+    "Period": 300,
+    "Statistic": "Sum",
+    "TreatMissingData": "notBreaching",
+    "AlarmAction": "arn:aws:sns:<region>:<account-id>:MySNSTopic"
+  },
+
+  "Notas": [
+    "O FilterPattern usa a sintaxe de filtragem do CloudWatch Logs. O operador && exige que ambas as condições sejam verdadeiras para o evento ser contabilizado.",
+    "O namespace 'CloudTrailMetrics' é customizado — aparecerá em 'Custom Namespaces' no console do CloudWatch.",
+    "MetricValue = 1 significa que cada evento correspondente incrementa a métrica em 1.",
+    "O alarme entra em estado ALARM quando a soma da métrica for >= 3 em qualquer janela de 300 segundos (5 minutos).",
+    "Substitua <region> e <account-id> pelos valores reais da sua conta AWS."
+  ]
+}
